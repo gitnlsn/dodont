@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture Overview - Decision Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #764ba2;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default'
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">← Back to Overview</a>
+        </div>
+
+        <div class="header">
+            <h1>🏗️ Architecture Overview</h1>
+            <p>System architecture, class diagrams, and design patterns for the refactored Decision Game</p>
+        </div>
+
+        <div class="section">
+            <h2>Current vs Target Architecture Comparison</h2>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Current Implementation</th>
+                        <th>Target Implementation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Navigation</strong></td>
+                        <td>Navigation Component with multiple fragments</td>
+                        <td>Single Activity, no fragments</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Storage</strong></td>
+                        <td>Hardcoded scenarios in repository class</td>
+                        <td>SQLite database with Room</td>
+                    </tr>
+                    <tr>
+                        <td><strong>UI Complexity</strong></td>
+                        <td>Multiple screens, drawer, bottom navigation</td>
+                        <td>Single screen with modal dialog</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scoring System</strong></td>
+                        <td>Complex with streaks, bonuses, difficulty multipliers</td>
+                        <td>Simple point addition/subtraction</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Animations</strong></td>
+                        <td>Multiple animations, haptic feedback</td>
+                        <td>Minimal or no animations</td>
+                    </tr>
+                    <tr>
+                        <td><strong>State Management</strong></td>
+                        <td>Complex state with pause/resume, persistence</td>
+                        <td>Simple in-memory state during gameplay</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Class Diagram - Refactored Architecture</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+classDiagram
+    class MainActivity {
+        -binding: ActivityMainBinding
+        -viewModel: GameViewModel
+        +onCreate()
+        +setupUI()
+        +observeViewModel()
+        +showScoreboardDialog()
+    }
+
+    class GameViewModel {
+        -database: GameDatabase
+        -currentScenario: LiveData~Scenario~
+        -currentScore: LiveData~Int~
+        -gameState: LiveData~GameState~
+        +startNewGame()
+        +makeDecision(choice: Boolean)
+        +loadNextScenario()
+        +getHighScores()
+        +resetGame()
+    }
+
+    class GameState {
+        +currentScore: Int
+        +scenariosPlayed: Int
+        +isGameActive: Boolean
+        +reset()
+    }
+
+    class GameDatabase {
+        &lt;&lt;abstract&gt;&gt;
+        +scenarioDao(): ScenarioDao
+        +scoreDao(): ScoreDao
+        +getInstance(): GameDatabase
+    }
+
+    class Scenario {
+        &lt;&lt;Entity&gt;&gt;
+        +id: Int
+        +description: String
+        +correctChoice: Boolean
+        +positiveOutcome: String
+        +negativeOutcome: String
+        +points: Int
+    }
+
+    class Score {
+        &lt;&lt;Entity&gt;&gt;
+        +id: Int
+        +value: Int
+        +timestamp: Long
+        +date: String
+    }
+
+    class ScenarioDao {
+        &lt;&lt;interface&gt;&gt;
+        +getAllScenarios(): List~Scenario~
+        +getRandomScenario(): Scenario
+        +getScenarioById(id: Int): Scenario
+        +insertScenarios(scenarios: List~Scenario~)
+    }
+
+    class ScoreDao {
+        &lt;&lt;interface&gt;&gt;
+        +insertScore(score: Score)
+        +getTopScores(limit: Int): List~Score~
+        +getAllScores(): List~Score~
+        +deleteAllScores()
+    }
+
+    MainActivity --> GameViewModel : uses
+    GameViewModel --> GameState : manages
+    GameViewModel --> GameDatabase : queries
+    GameDatabase --> ScenarioDao : provides
+    GameDatabase --> ScoreDao : provides
+    ScenarioDao --> Scenario : manages
+    ScoreDao --> Score : manages
+                </pre>
+            </div>
+
+            <h3>Class Responsibilities</h3>
+
+            <ul>
+                <li><strong>MainActivity:</strong> Single activity that hosts the entire game UI. Handles user interactions and observes ViewModel changes.</li>
+                <li><strong>GameViewModel:</strong> Manages game logic, score calculation, and coordinates between UI and database.</li>
+                <li><strong>GameState:</strong> Simple data class holding current game state (score, scenarios played, active status).</li>
+                <li><strong>GameDatabase:</strong> Room database abstract class providing access to DAOs.</li>
+                <li><strong>Scenario:</strong> Entity representing a decision scenario with outcomes and point values.</li>
+                <li><strong>Score:</strong> Entity representing a completed game score entry.</li>
+                <li><strong>ScenarioDao:</strong> Data Access Object for scenario-related database operations.</li>
+                <li><strong>ScoreDao:</strong> Data Access Object for score/leaderboard operations.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Component Architecture</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+graph TB
+    subgraph "Presentation Layer"
+        A[MainActivity]
+        B[Scoreboard Dialog]
+    end
+
+    subgraph "Business Logic Layer"
+        C[GameViewModel]
+        D[GameState]
+    end
+
+    subgraph "Data Layer"
+        E[Room Database]
+        F[ScenarioDao]
+        G[ScoreDao]
+        H[(SQLite DB)]
+    end
+
+    A --> C
+    B --> C
+    C --> D
+    C --> E
+    E --> F
+    E --> G
+    F --> H
+    G --> H
+
+    style A fill:#e1f5fe
+    style B fill:#e1f5fe
+    style C fill:#f3e5f5
+    style D fill:#f3e5f5
+    style E fill:#e8f5e9
+    style F fill:#e8f5e9
+    style G fill:#e8f5e9
+    style H fill:#fff3e0
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Design Patterns Used</h2>
+
+            <h3>1. MVVM (Model-View-ViewModel)</h3>
+            <p>The refactored application follows the MVVM pattern to separate concerns:</p>
+            <ul>
+                <li><strong>View:</strong> MainActivity handles UI rendering and user input</li>
+                <li><strong>ViewModel:</strong> GameViewModel manages UI-related data and business logic</li>
+                <li><strong>Model:</strong> Room entities and DAOs handle data persistence</li>
+            </ul>
+
+            <h3>2. Repository Pattern (Simplified)</h3>
+            <p>While we're removing the complex ScenarioRepository, the Room DAOs serve as a simplified repository layer:</p>
+            <div class="code-block">
+// Direct DAO usage in ViewModel instead of complex repository
+val scenario = database.scenarioDao().getRandomScenario()
+            </div>
+
+            <h3>3. Observer Pattern</h3>
+            <p>LiveData implements the observer pattern for reactive UI updates:</p>
+            <div class="code-block">
+// ViewModel exposes LiveData
+val currentScore: LiveData&lt;Int&gt; = _currentScore
+
+// Activity observes changes
+viewModel.currentScore.observe(this) { score ->
+    updateScoreDisplay(score)
+}
+            </div>
+
+            <h3>4. Singleton Pattern</h3>
+            <p>GameDatabase uses singleton pattern to ensure single database instance:</p>
+            <div class="code-block">
+companion object {
+    @Volatile
+    private var INSTANCE: GameDatabase? = null
+
+    fun getInstance(context: Context): GameDatabase {
+        return INSTANCE ?: synchronized(this) {
+            INSTANCE ?: buildDatabase(context).also { INSTANCE = it }
+        }
+    }
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Data Flow Architecture</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant M as MainActivity
+    participant VM as GameViewModel
+    participant DB as Database
+
+    U->>M: Tap "Do It" button
+    M->>VM: makeDecision(true)
+    VM->>VM: Calculate outcome
+    VM->>DB: Save score if game over
+    DB-->>VM: Confirmation
+    VM-->>M: Update LiveData
+    M-->>U: Show result/update UI
+
+    Note over VM: Simple flow without<br/>complex state management
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Key Architecture Decisions</h2>
+
+            <h3>Why Single Activity?</h3>
+            <ul>
+                <li>Simplifies navigation - no need for Navigation Component</li>
+                <li>Reduces complexity and app size</li>
+                <li>Perfect for a single-screen game</li>
+                <li>Easier state management</li>
+            </ul>
+
+            <h3>Why Room over Direct SQLite?</h3>
+            <ul>
+                <li>Compile-time SQL query verification</li>
+                <li>Less boilerplate code</li>
+                <li>Built-in support for LiveData and Coroutines</li>
+                <li>Easier database migrations</li>
+                <li>Type safety with Kotlin data classes</li>
+            </ul>
+
+            <h3>Why Remove Navigation Drawer?</h3>
+            <ul>
+                <li>Unnecessary for single-feature app</li>
+                <li>Reduces UI complexity</li>
+                <li>Improves focus on core gameplay</li>
+                <li>Simplifies maintenance</li>
+            </ul>
+
+            <h3>Why Simplify Scoring?</h3>
+            <ul>
+                <li>Complex scoring (streaks, bonuses) added unnecessary complexity</li>
+                <li>Simple +10/-5 points is easier to understand</li>
+                <li>Reduces cognitive load on players</li>
+                <li>Simplifies testing and debugging</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Package Structure</h2>
+
+            <div class="code-block">
+com.example.myapplication/
+├── MainActivity.kt
+├── GameViewModel.kt
+├── data/
+│   ├── GameDatabase.kt
+│   ├── entities/
+│   │   ├── Scenario.kt
+│   │   └── Score.kt
+│   └── dao/
+│       ├── ScenarioDao.kt
+│       └── ScoreDao.kt
+├── models/
+│   └── GameState.kt
+└── utils/
+    └── DatabaseInitializer.kt
+            </div>
+        </div>
+
+        <div class="navigation">
+            <a href="index.html" class="nav-button">← Back to Overview</a>
+            <a href="step-02-game-flow-state.html" class="nav-button">Next: Game Flow →</a>
+        </div>
+    </div>
+</body>
+</html>

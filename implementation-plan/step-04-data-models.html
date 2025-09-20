@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Schema & Data Models - Decision Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .schema-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .schema-table th,
+        .schema-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+
+        .schema-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .schema-table td:first-child {
+            font-weight: 600;
+            background: #f8f9fa;
+        }
+
+        .data-type {
+            color: #764ba2;
+            font-family: 'Courier New', monospace;
+        }
+
+        .constraint {
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin-left: 4px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #764ba2;
+        }
+
+        .sample-data {
+            background: #fffbf0;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default'
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">← Back to Overview</a>
+        </div>
+
+        <div class="header">
+            <h1>💾 Database Schema & Data Models</h1>
+            <p>SQLite database design with Room persistence library</p>
+        </div>
+
+        <div class="section">
+            <h2>Database Entity Relationship Diagram</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+erDiagram
+    SCENARIOS {
+        int id PK "Primary Key, Auto-generated"
+        string description "The scenario/question text"
+        boolean correct_choice "true = Do It, false = Don't"
+        string positive_outcome "Message when correct"
+        string negative_outcome "Message when wrong"
+        int points "Base points for this scenario"
+    }
+
+    SCORES {
+        int id PK "Primary Key, Auto-generated"
+        int value "Final score value"
+        long timestamp "Unix timestamp"
+        string date "Human-readable date"
+    }
+
+    SCENARIOS ||--o{ GAME_SESSION : "used in"
+    SCORES ||--o| GAME_SESSION : "records"
+
+    GAME_SESSION {
+        int session_id "Transient, not persisted"
+        int current_score "Running score"
+        int scenarios_played "Counter"
+        set used_scenario_ids "Track used scenarios"
+    }
+
+    note "GAME_SESSION is not a database table,
+    it represents the in-memory game state"
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Database Tables Schema</h2>
+
+            <h3>scenarios Table</h3>
+            <table class="schema-table">
+                <thead>
+                    <tr>
+                        <th>Column Name</th>
+                        <th>Data Type</th>
+                        <th>Constraints</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>id</td>
+                        <td class="data-type">INTEGER</td>
+                        <td><span class="constraint">PRIMARY KEY</span> <span class="constraint">AUTOINCREMENT</span></td>
+                        <td>Unique identifier for each scenario</td>
+                    </tr>
+                    <tr>
+                        <td>description</td>
+                        <td class="data-type">TEXT</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>The scenario question/situation text</td>
+                    </tr>
+                    <tr>
+                        <td>correct_choice</td>
+                        <td class="data-type">INTEGER (0/1)</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>1 = "Do It" is correct, 0 = "Don't" is correct</td>
+                    </tr>
+                    <tr>
+                        <td>positive_outcome</td>
+                        <td class="data-type">TEXT</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>Message shown when player chooses correctly</td>
+                    </tr>
+                    <tr>
+                        <td>negative_outcome</td>
+                        <td class="data-type">TEXT</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>Message shown when player chooses incorrectly</td>
+                    </tr>
+                    <tr>
+                        <td>points</td>
+                        <td class="data-type">INTEGER</td>
+                        <td><span class="constraint">DEFAULT 10</span></td>
+                        <td>Base points for this scenario</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>scores Table</h3>
+            <table class="schema-table">
+                <thead>
+                    <tr>
+                        <th>Column Name</th>
+                        <th>Data Type</th>
+                        <th>Constraints</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>id</td>
+                        <td class="data-type">INTEGER</td>
+                        <td><span class="constraint">PRIMARY KEY</span> <span class="constraint">AUTOINCREMENT</span></td>
+                        <td>Unique identifier for each score entry</td>
+                    </tr>
+                    <tr>
+                        <td>value</td>
+                        <td class="data-type">INTEGER</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>The final score achieved</td>
+                    </tr>
+                    <tr>
+                        <td>timestamp</td>
+                        <td class="data-type">INTEGER</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>Unix timestamp when score was achieved</td>
+                    </tr>
+                    <tr>
+                        <td>date</td>
+                        <td class="data-type">TEXT</td>
+                        <td><span class="constraint">NOT NULL</span></td>
+                        <td>Human-readable date (e.g., "Jan 15, 2025")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Room Entity Classes</h2>
+
+            <h3>Scenario Entity</h3>
+            <div class="code-block">
+package com.example.myapplication.data.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
+
+@Entity(tableName = "scenarios")
+data class Scenario(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+
+    @ColumnInfo(name = "description")
+    val description: String,
+
+    @ColumnInfo(name = "correct_choice")
+    val correctChoice: Boolean,  // true = "Do It", false = "Don't"
+
+    @ColumnInfo(name = "positive_outcome")
+    val positiveOutcome: String,
+
+    @ColumnInfo(name = "negative_outcome")
+    val negativeOutcome: String,
+
+    @ColumnInfo(name = "points")
+    val points: Int = 10
+) {
+    fun getOutcomeMessage(userChoice: Boolean): String {
+        return if (userChoice == correctChoice) {
+            positiveOutcome
+        } else {
+            negativeOutcome
+        }
+    }
+
+    fun isCorrect(userChoice: Boolean): Boolean {
+        return userChoice == correctChoice
+    }
+
+    fun calculatePoints(userChoice: Boolean): Int {
+        return if (isCorrect(userChoice)) {
+            points  // +10 default
+        } else {
+            -5  // Fixed penalty for wrong answer
+        }
+    }
+}
+            </div>
+
+            <h3>Score Entity</h3>
+            <div class="code-block">
+package com.example.myapplication.data.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Entity(tableName = "scores")
+data class Score(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+
+    @ColumnInfo(name = "value")
+    val value: Int,
+
+    @ColumnInfo(name = "timestamp")
+    val timestamp: Long = System.currentTimeMillis(),
+
+    @ColumnInfo(name = "date")
+    val date: String = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(timestamp))
+) {
+    companion object {
+        fun create(scoreValue: Int): Score {
+            val now = System.currentTimeMillis()
+            return Score(
+                value = scoreValue,
+                timestamp = now,
+                date = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date(now))
+            )
+        }
+    }
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Data Access Objects (DAOs)</h2>
+
+            <h3>ScenarioDao</h3>
+            <div class="code-block">
+package com.example.myapplication.data.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import com.example.myapplication.data.entities.Scenario
+
+@Dao
+interface ScenarioDao {
+
+    @Query("SELECT * FROM scenarios")
+    suspend fun getAllScenarios(): List&lt;Scenario&gt;
+
+    @Query("SELECT * FROM scenarios WHERE id = :id")
+    suspend fun getScenarioById(id: Int): Scenario?
+
+    @Query("SELECT * FROM scenarios WHERE id NOT IN (:usedIds) ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandomScenario(usedIds: Set&lt;Int&gt;): Scenario?
+
+    @Query("SELECT * FROM scenarios ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandomScenarioNoFilter(): Scenario?
+
+    @Query("SELECT COUNT(*) FROM scenarios")
+    suspend fun getScenarioCount(): Int
+
+    @Insert
+    suspend fun insertScenario(scenario: Scenario)
+
+    @Insert
+    suspend fun insertScenarios(scenarios: List&lt;Scenario&gt;)
+
+    @Query("DELETE FROM scenarios")
+    suspend fun deleteAllScenarios()
+}
+            </div>
+
+            <h3>ScoreDao</h3>
+            <div class="code-block">
+package com.example.myapplication.data.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.lifecycle.LiveData
+import com.example.myapplication.data.entities.Score
+
+@Dao
+interface ScoreDao {
+
+    @Insert
+    suspend fun insertScore(score: Score)
+
+    @Query("SELECT * FROM scores ORDER BY value DESC LIMIT :limit")
+    suspend fun getTopScores(limit: Int = 10): List&lt;Score&gt;
+
+    @Query("SELECT * FROM scores ORDER BY value DESC")
+    fun getAllScoresLiveData(): LiveData&lt;List&lt;Score&gt;&gt;
+
+    @Query("SELECT * FROM scores ORDER BY timestamp DESC")
+    suspend fun getRecentScores(): List&lt;Score&gt;
+
+    @Query("SELECT MAX(value) FROM scores")
+    suspend fun getHighScore(): Int?
+
+    @Query("SELECT COUNT(*) FROM scores")
+    suspend fun getScoreCount(): Int
+
+    @Query("DELETE FROM scores")
+    suspend fun deleteAllScores()
+
+    @Query("DELETE FROM scores WHERE id NOT IN (SELECT id FROM scores ORDER BY value DESC LIMIT 10)")
+    suspend fun keepOnlyTopScores()
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Room Database Configuration</h2>
+
+            <h3>GameDatabase Class</h3>
+            <div class="code-block">
+package com.example.myapplication.data
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.myapplication.data.entities.Scenario
+import com.example.myapplication.data.entities.Score
+import com.example.myapplication.data.dao.ScenarioDao
+import com.example.myapplication.data.dao.ScoreDao
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+@Database(
+    entities = [Scenario::class, Score::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class GameDatabase : RoomDatabase() {
+
+    abstract fun scenarioDao(): ScenarioDao
+    abstract fun scoreDao(): ScoreDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: GameDatabase? = null
+
+        fun getInstance(context: Context): GameDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    GameDatabase::class.java,
+                    "game_database"
+                )
+                .addCallback(DatabaseCallback())
+                .build()
+                INSTANCE = instance
+                instance
+            }
+        }
+
+        private class DatabaseCallback : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                // Populate database with initial scenarios on first creation
+                INSTANCE?.let { database ->
+                    CoroutineScope(Dispatchers.IO).launch {
+                        populateDatabase(database.scenarioDao())
+                    }
+                }
+            }
+        }
+
+        suspend fun populateDatabase(scenarioDao: ScenarioDao) {
+            // Insert default scenarios
+            val scenarios = getDefaultScenarios()
+            scenarioDao.insertScenarios(scenarios)
+        }
+
+        private fun getDefaultScenarios(): List&lt;Scenario&gt; {
+            return listOf(
+                Scenario(
+                    description = "You find a $20 bill on the sidewalk with no one around",
+                    correctChoice = true,
+                    positiveOutcome = "Smart choice! Finding money in public with no owner is generally okay to keep.",
+                    negativeOutcome = "You passed up free money! With no owner around, it was yours to take.",
+                    points = 10
+                ),
+                // Add all 50+ scenarios here...
+            )
+        }
+    }
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Sample Data Examples</h2>
+
+            <div class="sample-data">
+                <h3>Example Scenarios Data</h3>
+                <pre>
+ID | Description                                     | Correct | Points
+---|------------------------------------------------|---------|--------
+1  | "Your neighbor's WiFi has no password"         | false   | 10
+2  | "You smell gas in your apartment building"     | true    | 10
+3  | "Someone drops their wallet in a busy area"    | true    | 10
+4  | "The vending machine gave you extra change"    | true    | 10
+5  | "Your friend is drunk and wants to drive"      | false   | 10
+                </pre>
+            </div>
+
+            <div class="sample-data">
+                <h3>Example Scores Data</h3>
+                <pre>
+ID | Value | Timestamp      | Date
+---|-------|----------------|-------------
+1  | 185   | 1737000000000  | "Jan 15, 2025"
+2  | 170   | 1736900000000  | "Jan 14, 2025"
+3  | 165   | 1736800000000  | "Jan 13, 2025"
+4  | 150   | 1736700000000  | "Jan 12, 2025"
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Database Migration Strategy</h2>
+
+            <h3>Initial Population (Version 1)</h3>
+            <ul>
+                <li>On first app launch, database is created with empty tables</li>
+                <li>DatabaseCallback.onCreate() is triggered</li>
+                <li>All 50+ scenarios are inserted from hardcoded list</li>
+                <li>Scores table starts empty</li>
+            </ul>
+
+            <h3>Future Migrations</h3>
+            <div class="code-block">
+// Example: Adding a difficulty field in version 2
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE scenarios ADD COLUMN difficulty TEXT DEFAULT 'MEDIUM'")
+    }
+}
+
+// Add to database builder
+.addMigrations(MIGRATION_1_2)
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Database Operations Flow</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+sequenceDiagram
+    participant App
+    participant VM as ViewModel
+    participant DB as Database
+    participant DAO as DAOs
+
+    App->>VM: Start New Game
+    VM->>DB: Get Database Instance
+    DB-->>VM: Return Singleton
+
+    VM->>DAO: getRandomScenario(usedIds)
+    DAO->>DB: Execute SQL Query
+    DB-->>DAO: Return Scenario
+    DAO-->>VM: Scenario Object
+    VM-->>App: Update UI
+
+    App->>VM: Make Decision
+    VM->>VM: Calculate Score
+
+    App->>VM: Game Over
+    VM->>DAO: insertScore(Score)
+    DAO->>DB: INSERT INTO scores
+    DB-->>DAO: Success
+    DAO-->>VM: Confirmation
+    VM-->>App: Show Results
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Query Optimization</h2>
+
+            <h3>Indexed Queries</h3>
+            <p>Primary keys (id) are automatically indexed. For better performance:</p>
+
+            <div class="code-block">
+// Add index on frequently queried columns
+@Entity(
+    tableName = "scores",
+    indices = [Index(value = ["value"]), Index(value = ["timestamp"])]
+)
+
+// Efficient query for unused scenarios
+@Query("""
+    SELECT * FROM scenarios
+    WHERE id NOT IN (:usedIds)
+    ORDER BY RANDOM()
+    LIMIT 1
+""")
+            </div>
+
+            <h3>Performance Considerations</h3>
+            <ul>
+                <li><strong>Batch Inserts:</strong> Insert all scenarios at once during initial setup</li>
+                <li><strong>Limit Results:</strong> Always use LIMIT for scoreboard queries</li>
+                <li><strong>Background Threads:</strong> All database operations use coroutines</li>
+                <li><strong>Caching:</strong> LiveData automatically caches query results</li>
+            </ul>
+        </div>
+
+        <div class="navigation">
+            <a href="step-03-ui-components.html" class="nav-button">← UI Components</a>
+            <a href="step-05-implementation-sequence.html" class="nav-button">Implementation Steps →</a>
+        </div>
+    </div>
+</body>
+</html>

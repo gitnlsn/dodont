@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme colors with Material Design 3 standards -->
+    
+    <!-- Primary Colors -->
+    <color name="primary">#FF90CAF9</color>
+    <color name="primary_dark">#FF42A5F5</color>
+    <color name="primary_light">#FFE3F2FD</color>
+    
+    <!-- Surface and Background -->
+    <color name="background">#FF121212</color>
+    <color name="surface">#FF1E1E1E</color>
+    <color name="surface_variant">#FF2D2D2D</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#FFB0B0B0</color>
+    <color name="text_on_primary">#FF000000</color>
+    
+    <!-- Semantic Colors -->
+    <color name="success">#FF66BB6A</color>
+    <color name="success_dark">#FF388E3C</color>
+    <color name="danger">#FFEF5350</color>
+    <color name="danger_dark">#FFC62828</color>
+    <color name="accent">#FFFFD54F</color>
+    <color name="accent_dark">#FFFFC107</color>
+    
+    <!-- Outlines and Dividers -->
+    <color name="outline">#FF404040</color>
+    <color name="shadow">#4F000000</color>
+    
+    <!-- Category Colors for Dark Theme -->
+    <color name="category_social">#FFBA68C8</color>
+    <color name="category_work">#FF64B5F6</color>
+    <color name="category_everyday">#FF81C784</color>
+    <color name="category_absurd">#FFFF8A65</color>
+    <color name="category_emergency">#FFEF5350</color>
+    
+</resources>

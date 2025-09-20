@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Implementation Steps - Decision Game Refactoring</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .step-card {
+            background: linear-gradient(to right, #f8f9fa, #ffffff);
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .step-number {
+            position: absolute;
+            left: -15px;
+            top: 20px;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .step-title {
+            margin-left: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .step-description {
+            margin-left: 20px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .checklist {
+            margin-left: 40px;
+            margin-top: 10px;
+        }
+
+        .checklist li {
+            list-style-type: none;
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 8px;
+        }
+
+        .checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+        }
+
+        .command-box {
+            background: #2d2d2d;
+            color: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .command-box::before {
+            content: "$ ";
+            color: #4CAF50;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .warning-box::before {
+            content: "⚠️ ";
+            font-size: 1.2em;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #764ba2;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default'
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">← Back to Overview</a>
+        </div>
+
+        <div class="header">
+            <h1>⚙️ Implementation Steps</h1>
+            <p>Detailed step-by-step guide to refactor the Decision Game</p>
+        </div>
+
+        <div class="section">
+            <h2>Implementation Phases Overview</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+gantt
+    title Implementation Timeline
+    dateFormat YYYY-MM-DD
+    section Phase 1
+    Database Setup          :a1, 2025-01-20, 2d
+    Room Configuration      :a2, after a1, 1d
+
+    section Phase 2
+    Remove Navigation       :b1, after a2, 1d
+    Simplify ViewModel     :b2, after b1, 2d
+
+    section Phase 3
+    Create Single Screen   :c1, after b2, 2d
+    Implement Game Logic   :c2, after c1, 2d
+
+    section Phase 4
+    Add Scoreboard        :d1, after c2, 1d
+    Database Population   :d2, after d1, 1d
+
+    section Phase 5
+    Testing              :e1, after d2, 2d
+    Polish & Cleanup     :e2, after e1, 1d
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Phase 1: Database Setup & Configuration</h2>
+
+            <div class="step-card">
+                <span class="step-number">1</span>
+                <div class="step-title">Add Room Dependencies</div>
+                <div class="step-description">Update app/build.gradle.kts with Room dependencies</div>
+                <div class="code-block">
+dependencies {
+    // Room components
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
+
+    // Testing
+    testImplementation("androidx.room:room-testing:2.6.1")
+}
+                </div>
+                <ul class="checklist">
+                    <li>Add Room dependencies to build.gradle.kts</li>
+                    <li>Sync project</li>
+                    <li>Verify no dependency conflicts</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">2</span>
+                <div class="step-title">Create Database Entities</div>
+                <div class="step-description">Create Scenario and Score entity classes</div>
+                <div class="code-block">
+// Create new package: com.example.myapplication.data.entities
+// Add Scenario.kt and Score.kt entities as specified in step-04
+                </div>
+                <ul class="checklist">
+                    <li>Create data.entities package</li>
+                    <li>Create Scenario entity with Room annotations</li>
+                    <li>Create Score entity with Room annotations</li>
+                    <li>Add helper methods to entities</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">3</span>
+                <div class="step-title">Create DAOs</div>
+                <div class="step-description">Create Data Access Objects for database operations</div>
+                <ul class="checklist">
+                    <li>Create data.dao package</li>
+                    <li>Create ScenarioDao interface</li>
+                    <li>Create ScoreDao interface</li>
+                    <li>Add all required queries</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">4</span>
+                <div class="step-title">Setup Database Class</div>
+                <div class="step-description">Create GameDatabase with initial data population</div>
+                <ul class="checklist">
+                    <li>Create GameDatabase class</li>
+                    <li>Configure Room database builder</li>
+                    <li>Add database callback for initial population</li>
+                    <li>Create getDefaultScenarios() with all 50+ scenarios</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Phase 2: Remove Complexity & Simplify</h2>
+
+            <div class="step-card">
+                <span class="step-number">5</span>
+                <div class="step-title">Remove Navigation Components</div>
+                <div class="step-description">Strip out Navigation drawer, bottom navigation, and fragments</div>
+
+                <div class="warning-box">
+                    <strong>Important:</strong> Create a backup branch before removing navigation components
+                </div>
+
+                <div class="command-box">git checkout -b refactor-simplify
+git add .
+git commit -m "Backup before removing navigation"</div>
+
+                <ul class="checklist">
+                    <li>Remove NavigationView from MainActivity</li>
+                    <li>Remove Navigation Component dependencies</li>
+                    <li>Delete unnecessary fragments (ReflowFragment, SettingsFragment)</li>
+                    <li>Remove navigation XML files</li>
+                    <li>Clean up menu resources</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">6</span>
+                <div class="step-title">Simplify GameViewModel</div>
+                <div class="step-description">Remove complex features from ViewModel</div>
+
+                <h4>Features to Remove:</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Remove</th>
+                            <th>Keep</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Streak tracking</td>
+                            <td>Basic score</td>
+                        </tr>
+                        <tr>
+                            <td>Response time tracking</td>
+                            <td>Scenario count</td>
+                        </tr>
+                        <tr>
+                            <td>Pause/Resume functionality</td>
+                            <td>Start/End game</td>
+                        </tr>
+                        <tr>
+                            <td>Category filtering</td>
+                            <td>Random selection</td>
+                        </tr>
+                        <tr>
+                            <td>Difficulty levels</td>
+                            <td>Fixed points</td>
+                        </tr>
+                        <tr>
+                            <td>Achievement system</td>
+                            <td>Simple scoreboard</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">7</span>
+                <div class="step-title">Clean Up Models</div>
+                <div class="step-description">Simplify GameState and remove unnecessary classes</div>
+                <div class="code-block">
+// Simplified GameState
+data class GameState(
+    var currentScore: Int = 0,
+    var scenariosPlayed: Int = 0,
+    var isGameActive: Boolean = false,
+    val usedScenarioIds: MutableSet&lt;Int&gt; = mutableSetOf()
+)
+                </div>
+                <ul class="checklist">
+                    <li>Simplify GameState class</li>
+                    <li>Remove Outcome class (not needed)</li>
+                    <li>Remove Category and Difficulty enums</li>
+                    <li>Remove ScoreManager class</li>
+                    <li>Remove GameConstants (move essentials inline)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Phase 3: Build New Single-Screen UI</h2>
+
+            <div class="step-card">
+                <span class="step-number">8</span>
+                <div class="step-title">Create New MainActivity Layout</div>
+                <div class="step-description">Design single-screen layout with all game elements</div>
+                <ul class="checklist">
+                    <li>Create new activity_main.xml</li>
+                    <li>Add score display TextView</li>
+                    <li>Add progress indicator (X/20)</li>
+                    <li>Add scenario CardView</li>
+                    <li>Add Do It / Don't buttons</li>
+                    <li>Add View Scoreboard button</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">9</span>
+                <div class="step-title">Implement MainActivity Logic</div>
+                <div class="step-description">Wire up UI with ViewModel</div>
+                <div class="code-block">
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var viewModel: GameViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        viewModel = ViewModelProvider(this).get(GameViewModel::class.java)
+
+        setupUI()
+        observeViewModel()
+    }
+
+    private fun setupUI() {
+        binding.btnDoIt.setOnClickListener {
+            viewModel.makeDecision(true)
+        }
+
+        binding.btnDont.setOnClickListener {
+            viewModel.makeDecision(false)
+        }
+
+        binding.btnScoreboard.setOnClickListener {
+            showScoreboardDialog()
+        }
+    }
+
+    private fun observeViewModel() {
+        viewModel.currentScore.observe(this) { score ->
+            binding.tvScore.text = "Score: $score"
+        }
+
+        viewModel.currentScenario.observe(this) { scenario ->
+            scenario?.let {
+                binding.tvScenario.text = it.description
+            }
+        }
+
+        viewModel.gameOver.observe(this) { isOver ->
+            if (isOver) showGameOverDialog()
+        }
+    }
+}
+                </div>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">10</span>
+                <div class="step-title">Implement New GameViewModel</div>
+                <div class="step-description">Create simplified ViewModel with database integration</div>
+                <ul class="checklist">
+                    <li>Initialize database in ViewModel</li>
+                    <li>Implement startNewGame()</li>
+                    <li>Implement makeDecision()</li>
+                    <li>Implement loadNextScenario()</li>
+                    <li>Handle game over logic</li>
+                    <li>Save scores to database</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Phase 4: Scoreboard & Final Features</h2>
+
+            <div class="step-card">
+                <span class="step-number">11</span>
+                <div class="step-title">Create Scoreboard Dialog</div>
+                <div class="step-description">Implement dialog to display high scores</div>
+                <div class="code-block">
+private fun showScoreboardDialog() {
+    val dialog = MaterialAlertDialogBuilder(this)
+        .setTitle("🏆 High Scores")
+        .setView(R.layout.dialog_scoreboard)
+        .setPositiveButton("Close") { dialog, _ ->
+            dialog.dismiss()
+        }
+        .create()
+
+    dialog.show()
+
+    // Populate RecyclerView with scores
+    viewModel.getTopScores().observe(this) { scores ->
+        // Update RecyclerView adapter
+    }
+}
+                </div>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">12</span>
+                <div class="step-title">Populate Database</div>
+                <div class="step-description">Add all 50+ scenarios to database initializer</div>
+                <ul class="checklist">
+                    <li>Copy scenarios from old ScenarioRepository</li>
+                    <li>Convert to Room entity format</li>
+                    <li>Add to getDefaultScenarios()</li>
+                    <li>Test database population on fresh install</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">13</span>
+                <div class="step-title">Game Over Dialog</div>
+                <div class="step-description">Simple dialog showing final score</div>
+                <div class="code-block">
+private fun showGameOverDialog() {
+    MaterialAlertDialogBuilder(this)
+        .setTitle("Game Over!")
+        .setMessage("Final Score: ${viewModel.getCurrentScore()}")
+        .setPositiveButton("Play Again") { _, _ ->
+            viewModel.startNewGame()
+        }
+        .setNeutralButton("View Scores") { _, _ ->
+            showScoreboardDialog()
+        }
+        .setCancelable(false)
+        .show()
+}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Phase 5: Testing & Polish</h2>
+
+            <div class="step-card">
+                <span class="step-number">14</span>
+                <div class="step-title">Remove Unused Resources</div>
+                <div class="step-description">Clean up project files</div>
+
+                <div class="command-box">./gradlew lint
+# Review and remove unused resources</div>
+
+                <ul class="checklist">
+                    <li>Delete unused layout files</li>
+                    <li>Remove unused drawable resources</li>
+                    <li>Clean up strings.xml</li>
+                    <li>Remove unused color definitions</li>
+                    <li>Delete animation XML files</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">15</span>
+                <div class="step-title">Test Core Functionality</div>
+                <div class="step-description">Verify all features work correctly</div>
+                <ul class="checklist">
+                    <li>Test new game start</li>
+                    <li>Test decision making (both buttons)</li>
+                    <li>Verify score calculation</li>
+                    <li>Test 20-scenario limit</li>
+                    <li>Test game over flow</li>
+                    <li>Verify scoreboard displays correctly</li>
+                    <li>Test database persistence</li>
+                </ul>
+            </div>
+
+            <div class="step-card">
+                <span class="step-number">16</span>
+                <div class="step-title">Performance Optimization</div>
+                <div class="step-description">Final optimizations and cleanup</div>
+                <ul class="checklist">
+                    <li>Enable ProGuard/R8 for release builds</li>
+                    <li>Optimize database queries</li>
+                    <li>Remove debug logging</li>
+                    <li>Test on different screen sizes</li>
+                    <li>Verify memory usage is reasonable</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>File Deletion Checklist</h2>
+
+            <div class="warning-box">
+                <strong>Files to Delete After Refactoring:</strong>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Path</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>/ui/reflow/</td>
+                        <td>Unused fragment</td>
+                    </tr>
+                    <tr>
+                        <td>/ui/settings/</td>
+                        <td>No settings needed</td>
+                    </tr>
+                    <tr>
+                        <td>/ui/transform/</td>
+                        <td>Unused fragment</td>
+                    </tr>
+                    <tr>
+                        <td>/ui/game/utils/</td>
+                        <td>Complex utilities not needed</td>
+                    </tr>
+                    <tr>
+                        <td>/res/navigation/</td>
+                        <td>No navigation component</td>
+                    </tr>
+                    <tr>
+                        <td>/res/menu/navigation_drawer.xml</td>
+                        <td>No drawer needed</td>
+                    </tr>
+                    <tr>
+                        <td>/res/menu/bottom_navigation.xml</td>
+                        <td>No bottom nav needed</td>
+                    </tr>
+                    <tr>
+                        <td>/res/anim/</td>
+                        <td>No animations</td>
+                    </tr>
+                    <tr>
+                        <td>/res/layout/fragment_*.xml</td>
+                        <td>Only activity layout needed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Testing Commands</h2>
+
+            <div class="command-box">./gradlew clean
+./gradlew assembleDebug
+./gradlew test
+./gradlew connectedAndroidTest
+./gradlew lint</div>
+
+            <div class="success-box">
+                <strong>Success Criteria:</strong>
+                <ul>
+                    <li>App launches without crashes</li>
+                    <li>Database populates with scenarios</li>
+                    <li>Game plays through 20 scenarios</li>
+                    <li>Score saves to database</li>
+                    <li>Scoreboard displays saved scores</li>
+                    <li>APK size reduced by at least 30%</li>
+                    <li>No memory leaks detected</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <a href="step-04-data-models.html" class="nav-button">← Database Models</a>
+            <a href="step-06-testing-strategy.html" class="nav-button">Testing Strategy →</a>
+        </div>
+    </div>
+</body>
+</html>

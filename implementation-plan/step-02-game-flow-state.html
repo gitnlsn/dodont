@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Flow & State Management - Decision Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .state-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .state-table th,
+        .state-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .state-table th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .state-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .state-box h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #764ba2;
+        }
+
+        .flow-step {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .flow-step.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default'
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">← Back to Overview</a>
+        </div>
+
+        <div class="header">
+            <h1>🔄 Game Flow & State Management</h1>
+            <p>Complete game flow from app launch to game over, including all state transitions</p>
+        </div>
+
+        <div class="section">
+            <h2>Main Game Flow Diagram</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+stateDiagram-v2
+    [*] --> AppLaunch
+    AppLaunch --> InitializeDB: Load App
+    InitializeDB --> MainMenu: DB Ready
+
+    MainMenu --> GameStart: Tap "Start Game"
+    MainMenu --> ViewScores: Tap "View Scores"
+    ViewScores --> MainMenu: Close Dialog
+
+    GameStart --> LoadScenario: Initialize Game
+    LoadScenario --> ShowScenario: Scenario Loaded
+    ShowScenario --> AwaitDecision: Display Question
+
+    AwaitDecision --> ProcessChoice: User Taps Button
+    ProcessChoice --> UpdateScore: Calculate Points
+    UpdateScore --> CheckGameEnd: Update UI
+
+    CheckGameEnd --> LoadScenario: More Scenarios
+    CheckGameEnd --> GameOver: 20 Scenarios Done
+
+    GameOver --> SaveScore: Save to DB
+    SaveScore --> ShowResult: Display Final Score
+    ShowResult --> MainMenu: Play Again/Menu
+
+    note right of AppLaunch
+        App starts, initializes
+        Room database
+    end note
+
+    note right of ShowScenario
+        Display scenario text
+        Enable Do It/Don't buttons
+    end note
+
+    note right of ProcessChoice
+        Compare choice with
+        correct answer
+    end note
+
+    note right of GameOver
+        After 20 decisions
+        or no more scenarios
+    end note
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Detailed User Interaction Flow</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+flowchart TD
+    A[App Launch] --> B[Initialize Database]
+    B --> C{First Launch?}
+    C -->|Yes| D[Populate Scenarios]
+    C -->|No| E[Load Main Screen]
+    D --> E
+
+    E --> F[Display Start Button]
+    F --> G{User Action}
+
+    G -->|Start Game| H[Reset Score to 0]
+    G -->|View Scores| I[Show Scoreboard]
+
+    H --> J[Load Random Scenario]
+    J --> K[Display Scenario]
+    K --> L[Enable Choice Buttons]
+
+    L --> M{User Decision}
+    M -->|Do It| N[Process Choice: true]
+    M -->|Don't| O[Process Choice: false]
+
+    N --> P[Calculate Points]
+    O --> P
+
+    P --> Q{Correct?}
+    Q -->|Yes| R[Add 10 Points]
+    Q -->|No| S[Subtract 5 Points]
+
+    R --> T[Update Score Display]
+    S --> T
+
+    T --> U[Increment Counter]
+    U --> V{Counter >= 20?}
+
+    V -->|No| J
+    V -->|Yes| W[Game Over]
+
+    W --> X[Save Score to DB]
+    X --> Y[Show Final Score]
+    Y --> Z{Play Again?}
+
+    Z -->|Yes| H
+    Z -->|No| E
+
+    I --> AA[Query Top 10 Scores]
+    AA --> AB[Display in Dialog]
+    AB --> AC[Close Button]
+    AC --> E
+
+    style A fill:#e8f5e9
+    style W fill:#ffebee
+    style P fill:#fff3e0
+    style K fill:#e3f2fd
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Game State Management</h2>
+
+            <h3>GameState Data Class</h3>
+            <div class="code-block">
+data class GameState(
+    var currentScore: Int = 0,
+    var scenariosPlayed: Int = 0,
+    var isGameActive: Boolean = false,
+    var currentScenarioId: Int? = null,
+    var usedScenarioIds: MutableSet&lt;Int&gt; = mutableSetOf()
+) {
+    fun reset() {
+        currentScore = 0
+        scenariosPlayed = 0
+        isGameActive = true
+        currentScenarioId = null
+        usedScenarioIds.clear()
+    }
+
+    fun isGameOver(): Boolean {
+        return scenariosPlayed >= 20
+    }
+}
+            </div>
+
+            <h3>State Transitions</h3>
+            <table class="state-table">
+                <thead>
+                    <tr>
+                        <th>Current State</th>
+                        <th>Event</th>
+                        <th>Next State</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>IDLE</td>
+                        <td>Start Game</td>
+                        <td>PLAYING</td>
+                        <td>Reset score, load first scenario</td>
+                    </tr>
+                    <tr>
+                        <td>PLAYING</td>
+                        <td>Make Decision</td>
+                        <td>PLAYING</td>
+                        <td>Update score, load next scenario</td>
+                    </tr>
+                    <tr>
+                        <td>PLAYING</td>
+                        <td>20 Scenarios Complete</td>
+                        <td>GAME_OVER</td>
+                        <td>Save score, show results</td>
+                    </tr>
+                    <tr>
+                        <td>GAME_OVER</td>
+                        <td>Play Again</td>
+                        <td>PLAYING</td>
+                        <td>Reset game state</td>
+                    </tr>
+                    <tr>
+                        <td>GAME_OVER</td>
+                        <td>Back to Menu</td>
+                        <td>IDLE</td>
+                        <td>Clear game state</td>
+                    </tr>
+                    <tr>
+                        <td>ANY</td>
+                        <td>View Scores</td>
+                        <td>UNCHANGED</td>
+                        <td>Show scoreboard dialog</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Scenario Selection Flow</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+flowchart LR
+    A[Scenario Pool] --> B{Used Before?}
+    B -->|No| C[Add to Available List]
+    B -->|Yes| D[Skip]
+
+    C --> E[Random Selection]
+    E --> F[Mark as Used]
+    F --> G[Display to User]
+
+    G --> H{Game Continues?}
+    H -->|Yes| A
+    H -->|No| I[End Game]
+
+    style A fill:#e8f5e9
+    style E fill:#fff3e0
+    style I fill:#ffebee
+                </pre>
+            </div>
+
+            <div class="state-box">
+                <h4>Scenario Selection Algorithm</h4>
+                <p>To ensure variety and prevent repetition within a single game session:</p>
+                <ol>
+                    <li>Maintain a Set of used scenario IDs in GameState</li>
+                    <li>Query database for scenarios NOT IN used set</li>
+                    <li>Select random scenario from available pool</li>
+                    <li>Add selected scenario ID to used set</li>
+                    <li>If no scenarios available (all used), end game early</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Decision Processing Sequence</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+sequenceDiagram
+    participant User
+    participant UI as MainActivity
+    participant VM as GameViewModel
+    participant State as GameState
+    participant DB as Database
+
+    User->>UI: Tap "Do It" Button
+    UI->>VM: makeDecision(true)
+
+    VM->>VM: Get Current Scenario
+    VM->>VM: Compare with correctChoice
+
+    alt Choice is Correct
+        VM->>State: Add 10 points
+        VM-->>UI: Update Score (+10)
+    else Choice is Wrong
+        VM->>State: Subtract 5 points
+        VM-->>UI: Update Score (-5)
+    end
+
+    VM->>State: Increment scenariosPlayed
+
+    VM->>State: Check if game over
+    alt Game Over (20 scenarios)
+        VM->>DB: Save final score
+        VM-->>UI: Show game over dialog
+    else Continue Game
+        VM->>DB: Get next random scenario
+        DB-->>VM: Return scenario
+        VM-->>UI: Display new scenario
+    end
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>LiveData Flow & Observers</h2>
+
+            <h3>ViewModel LiveData Properties</h3>
+            <div class="code-block">
+class GameViewModel(application: Application) : AndroidViewModel(application) {
+    // Observable game state
+    private val _currentScore = MutableLiveData&lt;Int&gt;(0)
+    val currentScore: LiveData&lt;Int&gt; = _currentScore
+
+    private val _currentScenario = MutableLiveData&lt;Scenario?&gt;()
+    val currentScenario: LiveData&lt;Scenario?&gt; = _currentScenario
+
+    private val _gameOver = MutableLiveData&lt;Boolean&gt;(false)
+    val gameOver: LiveData&lt;Boolean&gt; = _gameOver
+
+    private val _scenarioCount = MutableLiveData&lt;Int&gt;(0)
+    val scenarioCount: LiveData&lt;Int&gt; = _scenarioCount
+}
+            </div>
+
+            <h3>MainActivity Observers</h3>
+            <div class="code-block">
+private fun observeViewModel() {
+    // Observe score changes
+    viewModel.currentScore.observe(this) { score ->
+        binding.tvScore.text = "Score: $score"
+    }
+
+    // Observe scenario changes
+    viewModel.currentScenario.observe(this) { scenario ->
+        scenario?.let {
+            binding.tvScenario.text = it.description
+            binding.btnDoIt.isEnabled = true
+            binding.btnDont.isEnabled = true
+        }
+    }
+
+    // Observe game over state
+    viewModel.gameOver.observe(this) { isGameOver ->
+        if (isGameOver) {
+            showGameOverDialog()
+        }
+    }
+
+    // Observe scenario count
+    viewModel.scenarioCount.observe(this) { count ->
+        binding.tvProgress.text = "$count/20"
+    }
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Error Handling & Edge Cases</h2>
+
+            <div class="flow-step">
+                <h4>Database Initialization Failure</h4>
+                <p><strong>Scenario:</strong> Database fails to initialize on first launch</p>
+                <p><strong>Handling:</strong> Show error dialog, offer to retry or use default scenarios</p>
+            </div>
+
+            <div class="flow-step">
+                <h4>No Available Scenarios</h4>
+                <p><strong>Scenario:</strong> All scenarios used before reaching 20 decisions</p>
+                <p><strong>Handling:</strong> End game early, save current score, notify user</p>
+            </div>
+
+            <div class="flow-step">
+                <h4>Score Goes Negative</h4>
+                <p><strong>Scenario:</strong> Too many wrong answers cause negative score</p>
+                <p><strong>Handling:</strong> Keep score at 0 minimum (never show negative)</p>
+            </div>
+
+            <div class="flow-step">
+                <h4>App Killed During Game</h4>
+                <p><strong>Scenario:</strong> App process killed while game in progress</p>
+                <p><strong>Handling:</strong> Don't persist mid-game state, start fresh on relaunch</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Performance Considerations</h2>
+
+            <h3>Database Query Optimization</h3>
+            <ul>
+                <li>Pre-load all scenario IDs at game start to avoid repeated queries</li>
+                <li>Use indexed primary keys for fast lookups</li>
+                <li>Limit scoreboard queries to TOP 10 to reduce memory usage</li>
+            </ul>
+
+            <h3>Memory Management</h3>
+            <ul>
+                <li>Keep only current scenario in memory</li>
+                <li>Clear used scenario set after game ends</li>
+                <li>Use view binding to avoid findViewById calls</li>
+            </ul>
+
+            <h3>UI Responsiveness</h3>
+            <ul>
+                <li>Database operations on background thread using Coroutines</li>
+                <li>Immediate UI feedback on button press</li>
+                <li>Preload next scenario while showing current result</li>
+            </ul>
+        </div>
+
+        <div class="navigation">
+            <a href="step-01-overview-architecture.html" class="nav-button">← Architecture</a>
+            <a href="step-03-ui-components.html" class="nav-button">UI Components →</a>
+        </div>
+    </div>
+</body>
+</html>

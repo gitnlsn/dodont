@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing Strategy - Decision Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .test-card {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .test-card.integration {
+            border-left-color: #ffc107;
+        }
+
+        .test-card.ui {
+            border-left-color: #17a2b8;
+        }
+
+        .test-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .test-description {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .coverage-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .coverage-table th,
+        .coverage-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .coverage-table th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #ef6c00;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .command-box {
+            background: #2d2d2d;
+            color: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #764ba2;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .refactor-note {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .refactor-note::before {
+            content: "💡 ";
+            font-size: 1.2em;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default'
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">← Back to Overview</a>
+        </div>
+
+        <div class="header">
+            <h1>🧪 Testing Strategy</h1>
+            <p>Comprehensive testing approach for the refactored Decision Game</p>
+        </div>
+
+        <div class="section">
+            <h2>Testing Pyramid Overview</h2>
+
+            <div class="diagram-container">
+                <pre class="mermaid">
+graph TD
+    A[Unit Tests - 70%] --> B[Integration Tests - 20%]
+    B --> C[UI Tests - 10%]
+
+    style A fill:#e8f5e9
+    style B fill:#fff3e0
+    style C fill:#e3f2fd
+
+    A1[Database DAOs] --> A
+    A2[ViewModels] --> A
+    A3[Entities] --> A
+    A4[Utilities] --> A
+
+    B1[Database Operations] --> B
+    B2[ViewModel + Database] --> B
+
+    C1[User Flows] --> C
+    C2[Screen States] --> C
+                </pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Test Coverage Goals</h2>
+
+            <table class="coverage-table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Target Coverage</th>
+                        <th>Priority</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GameViewModel</td>
+                        <td>90%</td>
+                        <td><span class="priority-high">HIGH</span></td>
+                        <td>Unit</td>
+                    </tr>
+                    <tr>
+                        <td>Database DAOs</td>
+                        <td>85%</td>
+                        <td><span class="priority-high">HIGH</span></td>
+                        <td>Integration</td>
+                    </tr>
+                    <tr>
+                        <td>Scenario Entity</td>
+                        <td>100%</td>
+                        <td><span class="priority-medium">MEDIUM</span></td>
+                        <td>Unit</td>
+                    </tr>
+                    <tr>
+                        <td>Score Entity</td>
+                        <td>100%</td>
+                        <td><span class="priority-medium">MEDIUM</span></td>
+                        <td>Unit</td>
+                    </tr>
+                    <tr>
+                        <td>MainActivity</td>
+                        <td>70%</td>
+                        <td><span class="priority-medium">MEDIUM</span></td>
+                        <td>UI</td>
+                    </tr>
+                    <tr>
+                        <td>GameState</td>
+                        <td>100%</td>
+                        <td><span class="priority-low">LOW</span></td>
+                        <td>Unit</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Unit Tests</h2>
+
+            <h3>1. Entity Tests</h3>
+            <div class="test-card">
+                <div class="test-title">ScenarioTest.kt</div>
+                <div class="test-description">Test Scenario entity methods and logic</div>
+                <div class="code-block">
+package com.example.myapplication.data.entities
+
+import org.junit.Test
+import org.junit.Assert.*
+
+class ScenarioTest {
+
+    @Test
+    fun `correct choice returns positive outcome`() {
+        val scenario = Scenario(
+            description = "Test scenario",
+            correctChoice = true,
+            positiveOutcome = "Good job!",
+            negativeOutcome = "Wrong choice",
+            points = 10
+        )
+
+        val outcome = scenario.getOutcomeMessage(true)
+        assertEquals("Good job!", outcome)
+    }
+
+    @Test
+    fun `wrong choice returns negative outcome`() {
+        val scenario = Scenario(
+            description = "Test scenario",
+            correctChoice = false,
+            positiveOutcome = "Good job!",
+            negativeOutcome = "Wrong choice",
+            points = 10
+        )
+
+        val outcome = scenario.getOutcomeMessage(true)
+        assertEquals("Wrong choice", outcome)
+    }
+
+    @Test
+    fun `calculate points for correct answer`() {
+        val scenario = Scenario(
+            description = "Test",
+            correctChoice = true,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+
+        assertEquals(10, scenario.calculatePoints(true))
+    }
+
+    @Test
+    fun `calculate points for wrong answer`() {
+        val scenario = Scenario(
+            description = "Test",
+            correctChoice = true,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+
+        assertEquals(-5, scenario.calculatePoints(false))
+    }
+}
+                </div>
+            </div>
+
+            <div class="test-card">
+                <div class="test-title">GameStateTest.kt</div>
+                <div class="test-description">Test GameState data class methods</div>
+                <div class="code-block">
+package com.example.myapplication.models
+
+import org.junit.Test
+import org.junit.Assert.*
+
+class GameStateTest {
+
+    @Test
+    fun `reset clears all values`() {
+        val gameState = GameState().apply {
+            currentScore = 50
+            scenariosPlayed = 10
+            isGameActive = true
+            usedScenarioIds.add(1)
+            usedScenarioIds.add(2)
+        }
+
+        gameState.reset()
+
+        assertEquals(0, gameState.currentScore)
+        assertEquals(0, gameState.scenariosPlayed)
+        assertTrue(gameState.isGameActive)
+        assertTrue(gameState.usedScenarioIds.isEmpty())
+    }
+
+    @Test
+    fun `game over after 20 scenarios`() {
+        val gameState = GameState().apply {
+            scenariosPlayed = 20
+        }
+
+        assertTrue(gameState.isGameOver())
+    }
+
+    @Test
+    fun `game not over before 20 scenarios`() {
+        val gameState = GameState().apply {
+            scenariosPlayed = 19
+        }
+
+        assertFalse(gameState.isGameOver())
+    }
+}
+                </div>
+            </div>
+
+            <h3>2. ViewModel Tests</h3>
+            <div class="test-card">
+                <div class="test-title">GameViewModelTest.kt</div>
+                <div class="test-description">Test ViewModel logic with mock database</div>
+                <div class="code-block">
+package com.example.myapplication
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import androidx.lifecycle.Observer
+import com.example.myapplication.data.GameDatabase
+import com.example.myapplication.data.entities.Scenario
+import io.mockk.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.Assert.*
+
+@ExperimentalCoroutinesApi
+class GameViewModelTest {
+
+    @get:Rule
+    val instantTaskExecutorRule = InstantTaskExecutorRule()
+
+    private lateinit var viewModel: GameViewModel
+    private lateinit var mockDatabase: GameDatabase
+    private lateinit var scoreObserver: Observer&lt;Int&gt;
+
+    @Before
+    fun setup() {
+        mockDatabase = mockk(relaxed = true)
+        scoreObserver = mockk(relaxed = true)
+        // Initialize ViewModel with mock database
+    }
+
+    @Test
+    fun `start new game resets score`() = runTest {
+        viewModel.currentScore.observeForever(scoreObserver)
+
+        viewModel.startNewGame()
+
+        verify { scoreObserver.onChanged(0) }
+    }
+
+    @Test
+    fun `correct decision increases score`() = runTest {
+        val scenario = Scenario(
+            id = 1,
+            description = "Test",
+            correctChoice = true,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+
+        coEvery { mockDatabase.scenarioDao().getRandomScenario(any()) } returns scenario
+
+        viewModel.startNewGame()
+        viewModel.makeDecision(true)
+
+        assertEquals(10, viewModel.getCurrentScore())
+    }
+
+    @Test
+    fun `wrong decision decreases score`() = runTest {
+        val scenario = Scenario(
+            id = 1,
+            description = "Test",
+            correctChoice = true,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+
+        coEvery { mockDatabase.scenarioDao().getRandomScenario(any()) } returns scenario
+
+        viewModel.startNewGame()
+        viewModel.makeDecision(false)
+
+        assertEquals(-5, viewModel.getCurrentScore())
+    }
+
+    @Test
+    fun `game ends after 20 scenarios`() = runTest {
+        // Mock 20 scenarios
+        val scenario = Scenario(
+            id = 1,
+            description = "Test",
+            correctChoice = true,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+
+        coEvery { mockDatabase.scenarioDao().getRandomScenario(any()) } returns scenario
+
+        viewModel.startNewGame()
+
+        repeat(20) {
+            viewModel.makeDecision(true)
+        }
+
+        assertTrue(viewModel.isGameOver())
+    }
+}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Integration Tests</h2>
+
+            <h3>Database Integration Tests</h3>
+            <div class="test-card integration">
+                <div class="test-title">GameDatabaseTest.kt</div>
+                <div class="test-description">Test database operations with in-memory database</div>
+                <div class="code-block">
+package com.example.myapplication.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.myapplication.data.entities.Scenario
+import com.example.myapplication.data.entities.Score
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.Assert.*
+
+@RunWith(AndroidJUnit4::class)
+class GameDatabaseTest {
+
+    private lateinit var database: GameDatabase
+    private lateinit var scenarioDao: ScenarioDao
+    private lateinit var scoreDao: ScoreDao
+
+    @Before
+    fun setup() {
+        database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            GameDatabase::class.java
+        ).allowMainThreadQueries().build()
+
+        scenarioDao = database.scenarioDao()
+        scoreDao = database.scoreDao()
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun insertAndRetrieveScenario() = runBlocking {
+        val scenario = Scenario(
+            description = "Test scenario",
+            correctChoice = true,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+
+        scenarioDao.insertScenario(scenario)
+        val scenarios = scenarioDao.getAllScenarios()
+
+        assertEquals(1, scenarios.size)
+        assertEquals("Test scenario", scenarios[0].description)
+    }
+
+    @Test
+    fun getRandomScenarioExcludesUsedIds() = runBlocking {
+        // Insert 3 scenarios
+        val scenarios = listOf(
+            Scenario(id = 1, description = "S1", correctChoice = true,
+                    positiveOutcome = "Good!", negativeOutcome = "Bad!"),
+            Scenario(id = 2, description = "S2", correctChoice = false,
+                    positiveOutcome = "Good!", negativeOutcome = "Bad!"),
+            Scenario(id = 3, description = "S3", correctChoice = true,
+                    positiveOutcome = "Good!", negativeOutcome = "Bad!")
+        )
+
+        scenarioDao.insertScenarios(scenarios)
+
+        // Exclude scenario 1 and 2
+        val randomScenario = scenarioDao.getRandomScenario(setOf(1, 2))
+
+        assertNotNull(randomScenario)
+        assertEquals(3, randomScenario?.id)
+    }
+
+    @Test
+    fun insertAndRetrieveTopScores() = runBlocking {
+        // Insert multiple scores
+        val scores = listOf(
+            Score(value = 100),
+            Score(value = 150),
+            Score(value = 75),
+            Score(value = 200),
+            Score(value = 125)
+        )
+
+        scores.forEach { scoreDao.insertScore(it) }
+
+        val topScores = scoreDao.getTopScores(3)
+
+        assertEquals(3, topScores.size)
+        assertEquals(200, topScores[0].value)
+        assertEquals(150, topScores[1].value)
+        assertEquals(125, topScores[2].value)
+    }
+
+    @Test
+    fun keepOnlyTopScoresRemovesOldScores() = runBlocking {
+        // Insert 15 scores
+        repeat(15) { i ->
+            scoreDao.insertScore(Score(value = i * 10))
+        }
+
+        scoreDao.keepOnlyTopScores()
+        val remainingScores = scoreDao.getTopScores(20)
+
+        assertEquals(10, remainingScores.size)
+    }
+}
+                </div>
+            </div>
+
+            <h3>ViewModel + Database Integration</h3>
+            <div class="test-card integration">
+                <div class="test-title">GameViewModelIntegrationTest.kt</div>
+                <div class="test-description">Test ViewModel with real database</div>
+                <div class="code-block">
+@RunWith(AndroidJUnit4::class)
+class GameViewModelIntegrationTest {
+
+    @Test
+    fun fullGameFlowIntegration() = runTest {
+        // Setup in-memory database
+        val context = ApplicationProvider.getApplicationContext&lt;Context&gt;()
+        val database = Room.inMemoryDatabaseBuilder(
+            context,
+            GameDatabase::class.java
+        ).build()
+
+        // Initialize ViewModel with real database
+        val viewModel = GameViewModel(
+            application = context as Application,
+            database = database
+        )
+
+        // Start game
+        viewModel.startNewGame()
+
+        // Play through scenarios
+        repeat(20) {
+            viewModel.makeDecision(true)
+        }
+
+        // Verify game ended and score saved
+        assertTrue(viewModel.isGameOver())
+
+        val scores = database.scoreDao().getTopScores(1)
+        assertTrue(scores.isNotEmpty())
+    }
+}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>UI Tests (Espresso)</h2>
+
+            <div class="test-card ui">
+                <div class="test-title">MainActivityTest.kt</div>
+                <div class="test-description">Test user interface interactions</div>
+                <div class="code-block">
+package com.example.myapplication
+
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MainActivityTest {
+
+    @get:Rule
+    val activityRule = ActivityScenarioRule(MainActivity::class.java)
+
+    @Test
+    fun startNewGame_displaysScenario() {
+        // Check that scenario is displayed
+        onView(withId(R.id.tvScenario))
+            .check(matches(isDisplayed()))
+            .check(matches(not(withText(""))))
+    }
+
+    @Test
+    fun clickDoItButton_updatesScore() {
+        // Get initial score
+        onView(withId(R.id.tvScore))
+            .check(matches(withText("Score: 0")))
+
+        // Click Do It button
+        onView(withId(R.id.btnDoIt))
+            .perform(click())
+
+        // Check score changed
+        onView(withId(R.id.tvScore))
+            .check(matches(not(withText("Score: 0"))))
+    }
+
+    @Test
+    fun clickDontButton_updatesScore() {
+        // Click Don't button
+        onView(withId(R.id.btnDont))
+            .perform(click())
+
+        // Check score changed
+        onView(withId(R.id.tvScore))
+            .check(matches(not(withText("Score: 0"))))
+    }
+
+    @Test
+    fun clickScoreboardButton_opensDialog() {
+        // Click scoreboard button
+        onView(withId(R.id.btnScoreboard))
+            .perform(click())
+
+        // Check dialog is displayed
+        onView(withText("🏆 High Scores"))
+            .check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun completeGame_showsGameOverDialog() {
+        // Play through 20 scenarios
+        repeat(20) {
+            onView(withId(R.id.btnDoIt))
+                .perform(click())
+        }
+
+        // Check game over dialog appears
+        onView(withText("Game Over!"))
+            .check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun gameOverDialog_playAgain_restartsGame() {
+        // Complete game
+        repeat(20) {
+            onView(withId(R.id.btnDoIt))
+                .perform(click())
+        }
+
+        // Click Play Again
+        onView(withText("Play Again"))
+            .perform(click())
+
+        // Check score reset
+        onView(withId(R.id.tvScore))
+            .check(matches(withText("Score: 0")))
+    }
+}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Refactoring Existing Tests</h2>
+
+            <div class="refactor-note">
+                <strong>Note on Existing Tests:</strong> The current codebase has tests that need to be simplified or removed based on the refactored architecture.
+            </div>
+
+            <h3>Tests to Remove</h3>
+            <table class="coverage-table">
+                <thead>
+                    <tr>
+                        <th>Test File</th>
+                        <th>Reason for Removal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GameFragmentTest.kt</td>
+                        <td>No longer using fragments</td>
+                    </tr>
+                    <tr>
+                        <td>ScoreManagerTest.kt</td>
+                        <td>ScoreManager class removed</td>
+                    </tr>
+                    <tr>
+                        <td>GameConstantsTest.kt</td>
+                        <td>Constants moved inline</td>
+                    </tr>
+                    <tr>
+                        <td>NavigationTest.kt</td>
+                        <td>No navigation component</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Tests to Refactor</h3>
+            <table class="coverage-table">
+                <thead>
+                    <tr>
+                        <th>Original Test</th>
+                        <th>Refactored Version</th>
+                        <th>Changes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GameViewModelTest</td>
+                        <td>GameViewModelTest (simplified)</td>
+                        <td>Remove streak, difficulty, category tests</td>
+                    </tr>
+                    <tr>
+                        <td>ScenarioTest</td>
+                        <td>ScenarioEntityTest</td>
+                        <td>Test Room entity instead of data class</td>
+                    </tr>
+                    <tr>
+                        <td>GameStateTest</td>
+                        <td>GameStateTest (simplified)</td>
+                        <td>Remove complex state tracking</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Testing Commands & CI Integration</h2>
+
+            <h3>Local Testing Commands</h3>
+            <div class="command-box"># Run all unit tests
+./gradlew test
+
+# Run specific test class
+./gradlew test --tests "*.GameViewModelTest"
+
+# Run integration tests (requires device/emulator)
+./gradlew connectedAndroidTest
+
+# Generate test coverage report
+./gradlew createDebugCoverageReport
+
+# Run all tests with coverage
+./gradlew testDebugUnitTest connectedDebugAndroidTest</div>
+
+            <h3>GitHub Actions CI Configuration</h3>
+            <div class="code-block">
+name: Android CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Run Unit Tests
+      run: ./gradlew test
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: test-results
+        path: app/build/reports/tests/
+
+  instrumented-test:
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up JDK 11
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+
+    - name: Run Instrumented Tests
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 29
+        script: ./gradlew connectedAndroidTest
+
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: instrumented-test-results
+        path: app/build/reports/androidTests/
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Test Data Management</h2>
+
+            <h3>Test Fixtures</h3>
+            <div class="code-block">
+object TestData {
+    fun createTestScenario(
+        id: Int = 1,
+        description: String = "Test scenario",
+        correctChoice: Boolean = true,
+        points: Int = 10
+    ) = Scenario(
+        id = id,
+        description = description,
+        correctChoice = correctChoice,
+        positiveOutcome = "Good choice!",
+        negativeOutcome = "Wrong choice!",
+        points = points
+    )
+
+    fun createTestScore(
+        value: Int = 100,
+        timestamp: Long = System.currentTimeMillis()
+    ) = Score(
+        value = value,
+        timestamp = timestamp
+    )
+
+    fun createTestGameState(
+        score: Int = 0,
+        scenariosPlayed: Int = 0
+    ) = GameState(
+        currentScore = score,
+        scenariosPlayed = scenariosPlayed,
+        isGameActive = true
+    )
+
+    val sampleScenarios = listOf(
+        createTestScenario(1, "Scenario 1"),
+        createTestScenario(2, "Scenario 2", false),
+        createTestScenario(3, "Scenario 3"),
+        createTestScenario(4, "Scenario 4", false),
+        createTestScenario(5, "Scenario 5")
+    )
+}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Performance Testing</h2>
+
+            <div class="test-card">
+                <div class="test-title">Database Performance Test</div>
+                <div class="test-description">Ensure database queries are performant</div>
+                <div class="code-block">
+@Test
+fun testDatabaseQueryPerformance() = runBlocking {
+    // Insert 1000 scenarios
+    val scenarios = (1..1000).map { i ->
+        Scenario(
+            description = "Scenario $i",
+            correctChoice = i % 2 == 0,
+            positiveOutcome = "Good!",
+            negativeOutcome = "Bad!",
+            points = 10
+        )
+    }
+
+    val startTime = System.currentTimeMillis()
+    scenarioDao.insertScenarios(scenarios)
+    val insertTime = System.currentTimeMillis() - startTime
+
+    // Should complete within 1 second
+    assertTrue("Insert took $insertTime ms", insertTime < 1000)
+
+    // Test query performance
+    val queryStart = System.currentTimeMillis()
+    repeat(100) {
+        scenarioDao.getRandomScenario(emptySet())
+    }
+    val queryTime = System.currentTimeMillis() - queryStart
+
+    // 100 queries should complete within 500ms
+    assertTrue("Queries took $queryTime ms", queryTime < 500)
+}
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Test Success Metrics</h2>
+
+            <ul>
+                <li>✅ All unit tests pass (100% success rate)</li>
+                <li>✅ Integration tests pass with real database</li>
+                <li>✅ UI tests cover critical user flows</li>
+                <li>✅ Code coverage > 80% for critical components</li>
+                <li>✅ No memory leaks detected in UI tests</li>
+                <li>✅ Database operations complete within performance thresholds</li>
+                <li>✅ CI pipeline runs all tests on every commit</li>
+                <li>✅ Test execution time < 2 minutes for unit tests</li>
+            </ul>
+        </div>
+
+        <div class="navigation">
+            <a href="step-05-implementation-sequence.html" class="nav-button">← Implementation Steps</a>
+            <a href="index.html" class="nav-button">Back to Overview →</a>
+        </div>
+    </div>
+</body>
+</html>

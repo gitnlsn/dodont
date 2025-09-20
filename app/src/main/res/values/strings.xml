@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">My Application</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_title">Android Studio</string>
+    <string name="nav_header_subtitle">android.studio@android.com</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="menu_transform">Transform</string>
+    <string name="menu_reflow">Reflow</string>
+    <string name="menu_game">Do It or Don\'t</string>
+    <string name="menu_settings">Settings</string>
+
+    <string name="lorem_ipsum_title">Lorem Ipsum</string>
+    <string name="lorem_ipsum">Lorem Ipsum is simply placeholder text of the printing and
+        typesetting industry. Lorem Ipsum has been the industry\'s standard placeholder text ever
+        since the 1500s, when an unknown printer took a galley of type and scrambled it to make a
+        type specimen book"
+    </string>
+    <string name="fab_content_description">Represents a view to invoke an action</string>
+    <string name="image_view_item_transform_content_description">Represents an image view in the
+        item
+    </string>
+    
+    <!-- Game strings -->
+    <string name="game_loading">Loading scenario...</string>
+    <string name="game_score_label">Score: %d</string>
+    <string name="game_streak_label">Streak: %d</string>
+    <string name="game_high_score_label">Best: %d</string>
+    <string name="game_score_format">Score: %d</string>
+    <string name="game_streak_format">Streak: %d</string>
+    <string name="game_high_score_format">Best: %d</string>
+    <string name="game_button_do_it">DO IT</string>
+    <string name="game_button_dont">DON\'T</string>
+    <string name="game_scenario_placeholder">Ready to start your next decision?</string>
+    
+    <!-- Dialog strings -->
+    <string name="dialog_outcome_correct">Correct!</string>
+    <string name="dialog_outcome_wrong">Wrong!</string>
+    <string name="dialog_outcome_continue">CONTINUE</string>
+    <string name="dialog_points_earned">+%d points</string>
+    <string name="dialog_points_lost">-%d points</string>
+    <string name="dialog_streak_bonus">Streak: %d 🔥</string>
+    
+    <!-- Game over dialog strings -->
+    <string name="game_over_title">🏆 Game Complete!</string>
+    <string name="game_over_final_score">Final Score</string>
+    <string name="game_over_correct_answers">Correct</string>
+    <string name="game_over_best_streak">Best Streak</string>
+    <string name="game_over_wrong_answers">Wrong</string>
+    <string name="game_over_new_high_score">⭐ New High Score!</string>
+    <string name="game_over_play_again">PLAY AGAIN</string>
+    <string name="game_over_share">SHARE</string>
+    
+    <!-- Accessibility strings -->
+    <string name="game_btn_do_it_description">Choose to do the action</string>
+    <string name="game_btn_dont_description">Choose not to do the action</string>
+    <string name="game_score_announcement">Score updated to %d</string>
+    <string name="game_score_bar_description">Score: %1$d, Streak: %2$d, High Score: %3$d</string>
+    <string name="game_score_stats_description">Game statistics display</string>
+    <string name="game_outcome_icon_correct">Correct answer icon</string>
+    <string name="game_outcome_icon_wrong">Wrong answer icon</string>
+    <string name="game_scenario_card_description">Scenario card containing the current question</string>
+    <string name="game_loading_description">Loading next scenario</string>
+    <string name="game_category_indicator_description">Category: %s</string>
+    <string name="game_dialog_outcome_description">Result dialog showing if your answer was correct</string>
+    <string name="game_dialog_game_over_description">Game over summary with final statistics</string>
+
+    <!-- Menu strings -->
+    <string name="menu_subtitle">Make quick decisions and test your judgment!</string>
+    <string name="menu_play_game">PLAY GAME</string>
+    <string name="menu_view_scoreboard">VIEW SCOREBOARD</string>
+    <string name="menu_your_best_score">Your Best Score: </string>
+    <string name="menu_quit_game">QUIT</string>
+    <string name="menu_quit_title">Quit Game</string>
+    <string name="menu_quit_message">Are you sure you want to quit the current game?</string>
+    <string name="menu_yes">Yes</string>
+    <string name="menu_no">No</string>
+
+    <!-- Game UI strings -->
+    <string name="game_progress_format">Question %1$d of %2$d</string>
+    <string name="game_score_display">Score: %d</string>
+    <string name="game_streak_display">Streak: %d</string>
+    <string name="game_high_score_display">Best: %d</string>
+    <string name="game_view_all_scores">View All Scores</string>
+    <string name="game_view_scoreboard">View Scoreboard</string>
+    <string name="game_quit_game">Quit Game</string>
+    <string name="game_zero">0</string>
+
+    <!-- Score item strings -->
+    <string name="score_rank_format">#%d</string>
+
+    <!-- Share strings -->
+    <string name="share_score_message">I just scored %d points in the Decision Game! Can you beat my score?</string>
+    <string name="share_score_title">Share your score</string>
+</resources>

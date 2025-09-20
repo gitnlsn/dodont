@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Components & Screens - Decision Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .screen-mockup {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .phone-frame {
+            border: 8px solid #333;
+            border-radius: 24px;
+            background: white;
+            padding: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .screen-content {
+            background: white;
+            min-height: 600px;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .mock-status-bar {
+            background: #667eea;
+            height: 24px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .mock-button {
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px;
+            display: inline-block;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mock-button.do-it {
+            background: #4CAF50;
+        }
+
+        .mock-button.dont {
+            background: #f44336;
+        }
+
+        .mock-scenario {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mock-score {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .ui-specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .spec-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .spec-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #764ba2;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .color-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default'
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="index.html">← Back to Overview</a>
+        </div>
+
+        <div class="header">
+            <h1>🎨 UI Components & Screens</h1>
+            <p>Visual design, layouts, and user interface specifications</p>
+        </div>
+
+        <div class="section">
+            <h2>Screen Overview - Single Screen App</h2>
+            <p>The refactored application consists of a single main screen with a modal dialog for the scoreboard. This simplification removes the need for navigation components and multiple fragments.</p>
+
+            <h3>Main Game Screen</h3>
+            <div class="phone-frame">
+                <div class="screen-content">
+                    <div class="mock-status-bar"></div>
+
+                    <h3 style="text-align: center; margin-bottom: 10px;">Decision Game</h3>
+
+                    <div class="mock-score">Score: 45</div>
+
+                    <div style="text-align: center; color: #999; margin: 10px 0;">
+                        Question 8 of 20
+                    </div>
+
+                    <div class="mock-scenario">
+                        You find a $20 bill on the sidewalk with no one around. Do you take it?
+                    </div>
+
+                    <div style="text-align: center; margin: 30px 0;">
+                        <div class="mock-button do-it">DO IT ✓</div>
+                        <div class="mock-button dont">DON'T ✗</div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 40px;">
+                        <div class="mock-button" style="background: #9c27b0;">View Scoreboard</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>UI Component Specifications</h2>
+
+            <div class="ui-specs">
+                <div class="spec-item">
+                    <h4>App Title</h4>
+                    <p>Font: Roboto Bold</p>
+                    <p>Size: 24sp</p>
+                    <p>Color: #333333</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Score Display</h4>
+                    <p>Font: Roboto Bold</p>
+                    <p>Size: 32sp</p>
+                    <p>Color: #667eea</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Progress Indicator</h4>
+                    <p>Font: Roboto Regular</p>
+                    <p>Size: 14sp</p>
+                    <p>Color: #999999</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Scenario Text</h4>
+                    <p>Font: Roboto Regular</p>
+                    <p>Size: 18sp</p>
+                    <p>Color: #333333</p>
+                    <p>Line Height: 1.5</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Action Buttons</h4>
+                    <p>Font: Roboto Medium</p>
+                    <p>Size: 16sp</p>
+                    <p>Padding: 16dp vertical, 32dp horizontal</p>
+                    <p>Corner Radius: 8dp</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Scoreboard Button</h4>
+                    <p>Font: Roboto Medium</p>
+                    <p>Size: 14sp</p>
+                    <p>Style: Outlined or Text Button</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Color Scheme</h2>
+
+            <div class="color-palette">
+                <div class="color-box" style="background: #667eea;">Primary<br>#667eea</div>
+                <div class="color-box" style="background: #764ba2;">Secondary<br>#764ba2</div>
+                <div class="color-box" style="background: #4CAF50;">Correct<br>#4CAF50</div>
+                <div class="color-box" style="background: #f44336;">Wrong<br>#f44336</div>
+                <div class="color-box" style="background: #f5f5f5; color: #333;">Background<br>#f5f5f5</div>
+                <div class="color-box" style="background: #333333;">Text<br>#333333</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Layout XML Structure</h2>
+
+            <h3>activity_main.xml</h3>
+            <div class="code-block">
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"&gt;
+
+    &lt;!-- Title --&gt;
+    &lt;TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Decision Game"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+    &lt;!-- Score Display --&gt;
+    &lt;TextView
+        android:id="@+id/tvScore"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Score: 0"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:textColor="@color/primary"
+        android:layout_marginTop="24dp"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+    &lt;!-- Progress Indicator --&gt;
+    &lt;TextView
+        android:id="@+id/tvProgress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Question 1 of 20"
+        android:textSize="14sp"
+        android:textColor="@color/text_secondary"
+        android:layout_marginTop="8dp"
+        app:layout_constraintTop_toBottomOf="@id/tvScore"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+    &lt;!-- Scenario Card --&gt;
+    &lt;com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardScenario"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="4dp"
+        app:strokeColor="@color/primary"
+        app:strokeWidth="2dp"
+        app:layout_constraintTop_toBottomOf="@id/tvProgress"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"&gt;
+
+        &lt;TextView
+            android:id="@+id/tvScenario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="24dp"
+            android:text="Scenario will appear here..."
+            android:textSize="18sp"
+            android:textAlignment="center"
+            android:minHeight="120dp"
+            android:gravity="center" /&gt;
+
+    &lt;/com.google.android.material.card.MaterialCardView&gt;
+
+    &lt;!-- Button Container --&gt;
+    &lt;LinearLayout
+        android:id="@+id/buttonContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="32dp"
+        app:layout_constraintTop_toBottomOf="@id/cardScenario"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"&gt;
+
+        &lt;com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDoIt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="DO IT ✓"
+            android:textSize="16sp"
+            android:padding="16dp"
+            app:backgroundTint="@color/button_do_it" /&gt;
+
+        &lt;com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDont"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="DON'T ✗"
+            android:textSize="16sp"
+            android:padding="16dp"
+            app:backgroundTint="@color/button_dont" /&gt;
+
+    &lt;/LinearLayout&gt;
+
+    &lt;!-- Scoreboard Button --&gt;
+    &lt;com.google.android.material.button.MaterialButton
+        android:id="@+id/btnScoreboard"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="View Scoreboard"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="16dp" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Scoreboard Dialog</h2>
+
+            <h3>Dialog Layout</h3>
+            <div class="screen-mockup">
+                <div style="background: white; border-radius: 12px; padding: 20px; max-width: 400px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <h3 style="text-align: center; color: #667eea; margin-bottom: 20px;">🏆 High Scores</h3>
+
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1st</td>
+                                <td>185</td>
+                                <td>Jan 15, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>2nd</td>
+                                <td>170</td>
+                                <td>Jan 14, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>3rd</td>
+                                <td>165</td>
+                                <td>Jan 13, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>4th</td>
+                                <td>150</td>
+                                <td>Jan 12, 2025</td>
+                            </tr>
+                            <tr>
+                                <td>5th</td>
+                                <td>145</td>
+                                <td>Jan 11, 2025</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="text-align: center; margin-top: 20px;">
+                        <div class="mock-button">Close</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Dialog XML (dialog_scoreboard.xml)</h3>
+            <div class="code-block">
+&lt;LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"&gt;
+
+    &lt;TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="🏆 High Scores"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textAlignment="center"
+        android:layout_marginBottom="16dp" /&gt;
+
+    &lt;androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvScores"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="400dp" /&gt;
+
+    &lt;Button
+        android:id="@+id/btnClose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Close"
+        android:layout_marginTop="16dp" /&gt;
+
+&lt;/LinearLayout&gt;
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>UI State Variations</h2>
+
+            <h3>Different Game States</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>State</th>
+                        <th>UI Changes</th>
+                        <th>Button States</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Initial Launch</td>
+                        <td>Score: 0, "Tap Start to begin"</td>
+                        <td>Do It/Don't disabled, Start Game visible</td>
+                    </tr>
+                    <tr>
+                        <td>Game Active</td>
+                        <td>Current score, scenario visible</td>
+                        <td>Do It/Don't enabled</td>
+                    </tr>
+                    <tr>
+                        <td>Processing Decision</td>
+                        <td>Buttons temporarily disabled</td>
+                        <td>Loading state on buttons</td>
+                    </tr>
+                    <tr>
+                        <td>Game Over</td>
+                        <td>Final score dialog shown</td>
+                        <td>Play Again / View Scores</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Responsive Design Considerations</h2>
+
+            <h3>Screen Size Adaptations</h3>
+            <div class="ui-specs">
+                <div class="spec-item">
+                    <h4>Small Phones (< 5")</h4>
+                    <p>• Reduce scenario text padding</p>
+                    <p>• Stack buttons vertically if needed</p>
+                    <p>• Smaller font sizes</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Normal Phones (5-6.5")</h4>
+                    <p>• Default layout</p>
+                    <p>• Side-by-side buttons</p>
+                    <p>• Standard spacing</p>
+                </div>
+
+                <div class="spec-item">
+                    <h4>Large Phones/Tablets</h4>
+                    <p>• Increase max width constraints</p>
+                    <p>• Larger text sizes</p>
+                    <p>• More padding</p>
+                </div>
+            </div>
+
+            <h3>Landscape Orientation</h3>
+            <p>For landscape mode, the layout adjusts to display scenario and buttons side-by-side:</p>
+            <div class="code-block">
+&lt;!-- res/layout-land/activity_main.xml --&gt;
+&lt;!-- Scenario card takes left 60%, buttons on right 40% --&gt;
+&lt;!-- Score and progress stay at top --&gt;
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Accessibility Features</h2>
+
+            <ul>
+                <li><strong>Content Descriptions:</strong> All interactive elements have proper content descriptions</li>
+                <li><strong>Touch Target Size:</strong> Minimum 48dp x 48dp for all buttons</li>
+                <li><strong>Color Contrast:</strong> WCAG AA compliant contrast ratios</li>
+                <li><strong>Focus Navigation:</strong> Logical tab order for keyboard navigation</li>
+                <li><strong>Screen Reader Support:</strong> Proper announcements for score changes and new scenarios</li>
+            </ul>
+
+            <div class="code-block">
+// Example: Accessibility in code
+binding.btnDoIt.contentDescription = "Choose to do it"
+binding.btnDont.contentDescription = "Choose not to do it"
+
+// Announce score changes
+binding.tvScore.announceForAccessibility("Score updated to $newScore")
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Material Design 3 Components</h2>
+
+            <h3>Components Used</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Usage</th>
+                        <th>Styling</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MaterialButton</td>
+                        <td>Action buttons, scoreboard button</td>
+                        <td>Filled and Outlined variants</td>
+                    </tr>
+                    <tr>
+                        <td>MaterialCardView</td>
+                        <td>Scenario display container</td>
+                        <td>Elevated with stroke</td>
+                    </tr>
+                    <tr>
+                        <td>MaterialAlertDialogBuilder</td>
+                        <td>Scoreboard and game over dialogs</td>
+                        <td>Rounded corners, custom theming</td>
+                    </tr>
+                    <tr>
+                        <td>MaterialTextView</td>
+                        <td>All text displays</td>
+                        <td>Typography theming</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="navigation">
+            <a href="step-02-game-flow-state.html" class="nav-button">← Game Flow</a>
+            <a href="step-04-data-models.html" class="nav-button">Database Models →</a>
+        </div>
+    </div>
+</body>
+</html>
